@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Renuka ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500&family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: 'Poppins', sans-serif;
+    background: black;
+    color: white;
+}
+
+/* animated stars */
+canvas {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: -1;
+}
+
+/* screens */
+.screen {
+    position: absolute;
+    inline-size: 100%;
+    block-size: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    transition: opacity 1s;
+}
+
+.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+h1 {
+    font-family: 'Great Vibes', cursive;
+    font-size: 3rem;
+    text-align: center;
+}
+
+button {
+    padding: 12px 25px;
+    border-radius: 30px;
+    border: none;
+    background: #ff4d6d;
+    color: white;
+    cursor: pointer;
+    margin-block-start: 20px;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.1);
+}
+
+/* glow effect */
+.glow {
+    text-shadow: 0 0 20px pink;
+}
+
+/* heart rain */
+.heart {
+    position: absolute;
+    animation: fall linear forwards;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(100vh);
+        opacity: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<!-- MUSIC -->
+<audio id="music" loop>
+    <source src="https://www2.cs.uic.edu/~i101/SoundFiles/StarWars60.wav">
+</audio>
+
+<!-- SCREEN 1 -->
+<div class="screen" id="s1">
+    <h1>Hey Renuka...</h1>
+    <button onclick="next('s2')">Tap me</button>
+</div>
+
+<!-- SCREEN 2 -->
+<div class="screen hidden" id="s2">
+    <h1>Wait... don’t rush</h1>
+    <p>Take a breath first 🌙</p>
+    <button onclick="next('s3')">Okay</button>
+</div>
+
+<!-- SCREEN 3 -->
+<div class="screen hidden" id="s3">
+    <h1>I built this… just for you</h1>
+    <p>– Ishan</p>
+    <button onclick="next('s4')">Continue</button>
+</div>
+
+<!-- SCREEN 4 -->
+<div class="screen hidden" id="s4">
+    <h1>Quick question…</h1>
+    <p>Do I matter to you?</p>
+    <button onclick="next('s5')">Yes ❤️</button>
+    <button onclick="dodge(this)">No 😏</button>
+</div>
+
+<!-- GAME -->
+<div class="screen hidden" id="s5">
+    <h1>Catch my feelings 💘</h1>
+    <p id="score">0</p>
+</div>
+
+<!-- FINAL -->
+<div class="screen hidden" id="s6">
+    <h1 class="glow">You didn’t just play a game…</h1>
+    <h1 class="glow">You felt it.</h1>
+    <p>I don’t say this often...</p>
+    <h1 class="glow">I really like you, Renuka ❤️</h1>
+</div>
+
+<script>
+
+/* screen switching */
+function next(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+
+    if(id === "s5") startGame();
+    if(id === "s6") heartRain();
+
+    document.getElementById("music").play();
+}
+
+/* dodge button */
+function dodge(btn) {
+    btn.style.position = "absolute";
+    btn.style.left = Math.random()*80+"%";
+    btn.style.top = Math.random()*80+"%";
+}
+
+/* game */
+let score = 0;
+
+function startGame() {
+    let game = setInterval(() => {
+        let h = document.createElement("div");
+        h.innerHTML = "💖";
+        h.style.position = "absolute";
+        h.style.left = Math.random()*90+"vw";
+        h.style.top = "0px";
+        h.style.fontSize = "30px";
+
+        document.body.appendChild(h);
+
+        let fall = setInterval(()=>{
+            let t = parseInt(h.style.top);
+            h.style.top = t+5+"px";
+            if(t>window.innerHeight){
+                h.remove();
+                clearInterval(fall);
+            }
+        },20);
+
+        h.onclick = ()=>{
+            score++;
+            document.getElementById("score").innerText = score;
+            h.remove();
+
+            if(score >= 6){
+                clearInterval(game);
+                setTimeout(()=>next('s6'),800);
+            }
+        }
+
+    },600);
+}
+
+/* heart rain ending */
+function heartRain(){
+    setInterval(()=>{
+        let h = document.createElement("div");
+        h.innerHTML="❤️";
+        h.className="heart";
+        h.style.left=Math.random()*100+"vw";
+        h.style.fontSize=(20+Math.random()*20)+"px";
+        h.style.animationDuration=(2+Math.random()*3)+"s";
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),4000);
+    },200);
+}
+
+/* STAR BACKGROUND */
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars = Array.from({length:100},()=>({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    r:Math.random()*2
+}));
+
+function drawStars(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="white";
+    stars.forEach(s=>{
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        ctx.fill();
+    });
+}
+
+setInterval(drawStars,50);
+
+</script>
+
+</body>
+</html>
